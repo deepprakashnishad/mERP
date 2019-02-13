@@ -55,7 +55,7 @@ module.exports.datastores = {
   default:{
     adapter: 'sails-mongo',
       // url: 'mongodb+srv://academica:***REMOVED***@cluster-belgium-ktbv8.gcp.mongodb.net/test?retryWrites=true'
-      url: 'mongodb://academica:***REMOVED***@cluster-belgium-shard-00-00-ktbv8.gcp.mongodb.net:27017,cluster-belgium-shard-00-01-ktbv8.gcp.mongodb.net:27017,cluster-belgium-shard-00-02-ktbv8.gcp.mongodb.net:27017/test?ssl=true&replicaSet=Cluster-Belgium-shard-0&authSource=admin&retryWrites=true'
+    url: 'mongodb://academica:***REMOVED***@cluster-belgium-shard-00-00-ktbv8.gcp.mongodb.net:27017,cluster-belgium-shard-00-01-ktbv8.gcp.mongodb.net:27017,cluster-belgium-shard-00-02-ktbv8.gcp.mongodb.net:27017/test?ssl=true&replicaSet=Cluster-Belgium-shard-0&authSource=admin&retryWrites=true'
     // adapter: 'sails-mongo',
     // url: 'mongodb://localhost:27017/academic'
   },
