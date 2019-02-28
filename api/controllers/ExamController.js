@@ -6,10 +6,9 @@
  */
 
 module.exports = {
-  
-	create: async function (req, res) {
+  create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "CREATE_COURSE"})
+    ({token: req.headers.authorization, "resource": "CREATE_EXAM"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -42,11 +41,14 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_COURSE"})
+      {token: req.headers.authorization, "resource": "UPDATE_EXAM"})
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
     .intercept('invalidToken', ()=>{
-      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
     }).intercept('dbError', ()=>{
-      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
     });
     if(isAuthorized){
       try{
@@ -71,11 +73,14 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "DELETE_COURSE"})
+      {token: req.headers.authorization, "resource": "DELETE_EXAM"})
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
     .intercept('invalidToken', ()=>{
-      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
     }).intercept('dbError', ()=>{
-      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
     });
     if(isAuthorized){
       try{
@@ -106,6 +111,5 @@ module.exports = {
     }
   return res.successResponse(exams, 200, null, true, '${exams.size()} exams are found.');
   }
-  
 };
 

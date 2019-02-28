@@ -106,4 +106,5 @@ module.exports.routes = {
   'DELETE /Question/:id': {controller: "Question", action:"delete"},
   'PUT /Question': {controller: "Question", action:"update"},
   'GET /Question': {controller: "Question", action:"get"},
+  'GET /Question/get': {controller: "Question", action:"fetchFilteredList"},  
 };

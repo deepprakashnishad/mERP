@@ -31,7 +31,6 @@ module.exports = {
                    .digest('hex');
       // All done.
       return exits.success(hash);
-
   }
 
 

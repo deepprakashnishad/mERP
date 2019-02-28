@@ -231,7 +231,7 @@ module.exports = {
     if(req.query){
       var syllabusDetail = await SylDetail.find(req.query).populate('topics').populate('children');       
     }
-    return res.successResponse(syllabus, 200, null, true, '${syllabuss.size()} syllabus node               are found.');
+    return res.successResponse(syllabus, 200, null, true, '${syllabuss.size()} syllabus node are found.');
   },
 
   /**

@@ -20,11 +20,23 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let question = await Question.create(req.body).fetch();
-          return res.successResponse(question, 201, null, true, "Question created successfully");
+          let question = req.body;
+          var topics = question.topics;
+          for (var i = 0; i <= topics.length - 1; i++) {
+            question.topics[i] = topics[i].id;
+          }
+
+          var askedIn = question.askedIn;
+          for (var i = 0; i <= askedIn.length - 1; i++) {
+            question.askedIn[i] = askedIn[i].id;
+          }
+          let mQuestion = await Question.create(question).fetch();
+          return res.successResponse(mQuestion, 201, null, true, "Question created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
+            break;
+          case 'ValidationError': return res.successResponse({code: err.code}, 400, null, false, err.message);
             break;
           case 'E_UNIQUE': return res.successResponse({msg: "Unique constraint voilated"}, 400, null, false, "Unique constraint voilated");
           default: {
@@ -104,8 +116,19 @@ module.exports = {
     }else{
       var questions = await Question.find();      
     }
-  return res.successResponse(questions, 200, null, true, '${questions.size()} questions are found.');
-  }
+    return res.successResponse(questions, 200, null, true, '${questions.size()} questions are found.');
+  },
+
+  fetchFilteredList: async function(req,res){
+    
+    res.json(await Question.find({
+      or: [
+        {title: {contains: req.query.strQuery}},
+        {description: {contains: req.query.strQuery}}
+      ]          
+    }).populate("topics").populate("askedIn"));
+    
+  },
 
 };
 

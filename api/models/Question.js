@@ -19,16 +19,15 @@ module.exports = {
     },
     questionType:{
         type: "string",
-        isIn: ["SINLGE_CORRECT", "MULTIPLE_CORRECT", "NO_OPTIONS"],
+        isIn: ["SINLGE_CORRECT", "MULTIPLE_CORRECT", "NO_OPTIONS", "YES_NO", "TRUE_FALSE"],
         defaultsTo:"SINLGE_CORRECT"
     },
     choices:{
-        type: "string",
+        type: "json",
     },
     rightAnswer:{
-        type: "string",
+        type: "json",
         required: true,
-        minLength:1
     },
     topics:{
         collection: "Topic",
@@ -44,12 +43,61 @@ module.exports = {
         collection: "exam",
         via:"questions"
     },
+    solution: {
+        type:"string",
+    },
     solutionVideoLink:{
         type: "string"
     },
     solutionPdfLink:{
         type: "string"
     }
+  },
+
+  beforeCreate: async function (valuesToSet, proceed) {
+        if(valuesToSet.questionType === "NO_OPTIONS"){
+            return proceed();
+        }else if(valuesToSet.rightAnswer.length>0 && valuesToSet.rightAnswer.every(
+            val=>valuesToSet.choices.includes(val)
+        )){
+            return proceed();
+        }else{
+            var message;
+            if(valuesToSet.rightAnswer.length==0){
+                message = "No correct option provided";
+            }
+            else if(valuesToSet.rightAnswer.length==1){
+                message = "Correct answer is not present in choices";
+            }else{
+                message = "All correct answers are not present in choices";
+            }
+            let err = await sails.helpers.modelError.with(
+            {
+                name:"Validation Error", 
+                message:message,
+                code: "ValidationError"
+            });
+            return proceed(err);
+        }
+  },
+  beforeUpdate: async function (valuesToSet, proceed) {
+        if(valuesToSet.questionType === "NO_OPTIONS"){
+            return proceed();
+        }else if(valuesToSet.rightAnswer.every(
+            val=>valuesToSet.choices.includes(val)
+        )){
+            return proceed();
+        }else{
+            let err = await sails.helpers.modelError.with(
+            {
+                name:"Validation Error", 
+                message:"Right answer is not present in choices",
+                code: "ValidationError"
+            });
+            console.log(err);
+            return proceed(err);    
+        }
+        
   },
 };
 

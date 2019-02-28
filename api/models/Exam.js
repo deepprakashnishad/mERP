@@ -9,11 +9,11 @@ module.exports = {
 
   attributes: {
 
-    name:{
+    title:{
         type: "string",
         unique: true,
         required: true,
-        minLength: 8
+        minLength: 3
     },
 
     questions:{
