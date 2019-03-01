@@ -21,15 +21,11 @@ module.exports = {
     if(isAuthorized){
       try{
           let question = req.body;
-          var topics = question.topics;
-          for (var i = 0; i <= topics.length - 1; i++) {
-            question.topics[i] = topics[i].id;
-          }
+          question.topics = question.topics.map(topic=>{return topic.id});
+          question.askedIn = question.askedIn.map(exam=>{return exam.id});
+          question.courses = question.courses.map(course=>{return course.id});
+          question.subjects = question.subjects.map(subject=>{return subject.id});
 
-          var askedIn = question.askedIn;
-          for (var i = 0; i <= askedIn.length - 1; i++) {
-            question.askedIn[i] = askedIn[i].id;
-          }
           let mQuestion = await Question.create(question).fetch();
           return res.successResponse(mQuestion, 201, null, true, "Question created successfully");
       }catch(err){
@@ -112,7 +108,7 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var questions = await Question.find(req.query);       
+      var questions = await Question.find(req.query);       
     }else{
       var questions = await Question.find();      
     }

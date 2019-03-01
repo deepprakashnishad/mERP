@@ -19,7 +19,7 @@ module.exports = {
     },
     questionType:{
         type: "string",
-        isIn: ["SINLGE_CORRECT", "MULTIPLE_CORRECT", "NO_OPTIONS", "YES_NO", "TRUE_FALSE"],
+        isIn: ["SINGLE_CORRECT", "MULTIPLE_CORRECT", "NO_OPTIONS", "YES_NO", "TRUE_FALSE"],
         defaultsTo:"SINLGE_CORRECT"
     },
     choices:{
@@ -38,6 +38,12 @@ module.exports = {
         min:1,
         max:10,
         defaultsTo:3
+    },
+    courses:{
+        collection: "Course"
+    },
+    subjects:{
+        collection: "Subject"
     },
     askedIn:{
         collection: "exam",
