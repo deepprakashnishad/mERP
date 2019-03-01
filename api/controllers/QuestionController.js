@@ -58,8 +58,14 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let question = await Question.update({id: req.body.id}, req.body).fetch();
-        return res.successResponse(question, 200, null, true, "Question updated successfully");
+        let question = req.body;
+        question.topics = question.topics.map(topic=>{return topic.id});
+        question.askedIn = question.askedIn.map(exam=>{return exam.id});
+        question.courses = question.courses.map(course=>{return course.id});
+        question.subjects = question.subjects.map(subject=>{return subject.id});
+
+        let mQuestion = await Question.updateOne({id: question.id}, question);
+        return res.successResponse(mQuestion, 200, null, true, "Question updated successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -103,26 +109,31 @@ module.exports = {
     }
   },
 
-  /**
-   * `ClassroomSyllabusController.get()`
-   */
-  get: async function (req, res) {
+  myGet: async function (req, res) {
     if(req.query){
-      var questions = await Question.find(req.query);       
+      var questions = await Question.find(req.query)
+                      .populate("topics")
+                      .populate("courses")
+                      .populate("askedIn")
+                      .populate("subjects");       
     }else{
-      var questions = await Question.find();      
+      var questions = await Question.find()
+                      .populate("topics")
+                      .populate("courses")
+                      .populate("askedIn")
+                      .populate("subjects");      
     }
     return res.successResponse(questions, 200, null, true, '${questions.size()} questions are found.');
   },
 
   fetchFilteredList: async function(req,res){
-    
+
     res.json(await Question.find({
       or: [
         {title: {contains: req.query.strQuery}},
         {description: {contains: req.query.strQuery}}
       ]          
-    }).populate("topics").populate("askedIn"));
+    }).populate("topics").populate("askedIn").populate("subjects").populate("courses"));
     
   },
 
