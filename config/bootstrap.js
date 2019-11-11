@@ -14,6 +14,7 @@ var nodepath = require('path'), seedInfo;
 function hasSeedInfo() {
     var seedPath = nodepath.resolve(sails.config.paths.config, 'env', sails.config.environment, 'seed');
     try {
+        sails.log.debug(seedPath);
         seedInfo = require(seedPath)
     } catch (e) {}
     return !_.isUndefined(seedInfo) && !_.isNull(seedInfo);
