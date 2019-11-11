@@ -1,5 +1,5 @@
 /**
- * TopicController
+ * StoreController
  *
  * @description :: Server-side actions for handling incoming requests.
  * @help        :: See https://sailsjs.com/docs/concepts/actions
@@ -8,7 +8,7 @@
 module.exports = {
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "CREATE_TOPIC"})
+    ({token: req.headers.authorization, "permission": "CREATE_STORE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -19,8 +19,12 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let topic = await Topic.create(req.body).fetch();
-          return res.successResponse(topic, 201, null, true, "Topic created successfully");
+          let store = req.body;
+          if(typeof req.body.address != "string"){
+            store.address = store.address.id;
+          }
+          store = await Store.create(store).fetch();
+          return res.successResponse(store, 201, null, true, "Store created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
@@ -41,7 +45,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_TOPIC"})
+      {token: req.headers.authorization, "permission": "UPDATE_STORE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -52,8 +56,12 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let topic = await Topic.update({id: req.body.id}, req.body).fetch();
-        return res.successResponse(topic, 200, null, true, "Topic updated successfully");
+        let store = req.body;
+        if(typeof req.body.address != "string"){
+          store.address = store.address.id;
+        }
+        store = await Store.updateOne({id: store.id}, store);
+        return res.successResponse(store, 200, null, true, "Store updated successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -73,7 +81,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "DELETE_TOPIC"})
+      {token: req.headers.authorization, "permission": "DELETE_STORE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -84,8 +92,8 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let topic = await Topic.destroy({id: req.params.id}).fetch();
-        return res.successResponse(topic, 200, null, true, "Topic deleted successfully");
+          let store = await Store.destroyOne({id: req.params.id});
+        return res.successResponse(store, 202, null, true, "Store deleted successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -105,11 +113,12 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var topics = await Topic.find(req.query);       
+    var stores = await Store.find(req.query);       
     }else{
-      var topics = await Topic.find();      
+      var stores = await Store.find();      
     }
-  return res.successResponse(topics, 200, null, true, '${topics.size()} topics are found.');
+  return res.successResponse(stores, 200, null, true, '${stores.size()} stores are found.');
   }
 };
+
 

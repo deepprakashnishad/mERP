@@ -8,7 +8,7 @@
 module.exports = {
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "CREATE_SYLLABUS"})
+    ({token: req.headers.authorization, "permission": "CREATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -41,7 +41,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -73,7 +73,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "DELETE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "DELETE_SYLLABUS"})
     .intercept('invalidToken', ()=>{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }).intercept('dbError', ()=>{
@@ -121,7 +121,7 @@ module.exports = {
 
   updateSyllabusDetail: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('invalidToken', ()=>{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }).intercept('dbError', ()=>{

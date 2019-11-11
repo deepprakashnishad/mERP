@@ -1,85 +1,79 @@
 
 module.exports = {
     seed: true,
-    Resource: [{
-        resource: 'CREATE_ROLE'
+    Permission: [{
+        permission: 'CREATE_ROLE'
     }, {
-        resource: 'UPDATE_ROLE'
+        permission: 'UPDATE_ROLE'
     }, {
-        resource: 'DELETE_ROLE'
+        permission: 'DELETE_ROLE'
     }, {
-        resource: 'GET_ROLE'
+        permission: 'GET_ROLE'
     }, {
-        resource: 'CREATE_TOPIC'
+        permission: 'ASSIGN_ROLE_TO_USER'
     }, {
-        resource: 'UPDATE_TOPIC'
+        permission: 'REMOVE_PERMISSION_FROM_USER'
     }, {
-        resource: 'DELETE_TOPIC'
+        permission: 'ASSIGN_PERMISSION_TO_USER'
     }, {
-        resource: 'GET_TOPIC'
+        permission: 'CREATE_PERMISSION'
     }, {
-        resource: 'ASSIGN_ROLE_TO_USER'
+        permission: 'UPDATE_PERMISSION'
     }, {
-        resource: 'REMOVE_RESOURCE_FROM_USER'
+        permission: 'DELETE_PERMISSION'
     }, {
-        resource: 'ASSIGN_RESOURCE_TO_USER'
+        permission: 'GET_PERMISSION'
     }, {
-        resource: 'CREATE_RESOURCE'
-    }, {
-        resource: 'UPDATE_RESOURCE'
-    }, {
-        resource: 'DELETE_RESOURCE'
-    }, {
-        resource: 'GET_RESOURCE'
-    }, {
-        resource: 'GET_PERSON'
+        permission: 'GET_PERSON'
     },{
-        resource: 'DELETE_PERSON'
+        permission: 'DELETE_PERSON'
     },{
-        resource: 'CREATE_PERSON'
+        permission: 'CREATE_PERSON'
     },{
-        resource: 'UPDATE_PERSON'
+        permission: 'UPDATE_PERSON'
+    }, {
+        permission: 'CREATE_PARTNER'
     },{
-        resource: 'CREATE_BOARD'
+        permission: 'UPDATE_PARTNER'
+    }, {
+        permission: 'DELETE_PARTNER'
+    }, {
+        permission: 'GET_PARTNER'
+    }, {
+        permission: 'CREATE_ADDRESS'
     },{
-        resource: 'UPDATE_BOARD'
+        permission: 'UPDATE_ADDRESS'
     }, {
-        resource: 'DELETE_BOARD'
+        permission: 'DELETE_ADDRESS'
     }, {
-        resource: 'GET_BOARD'
+        permission: 'GET_ADDRESS'
+    }, {
+        permission: 'CREATE_BANK'
     },{
-        resource: 'CREATE_COURSE'
+        permission: 'UPDATE_BANK'
+    }, {
+        permission: 'DELETE_BANK'
+    }, {
+        permission: 'GET_BANK'
+    }, {
+        permission: 'ADD_BANK_ACCOUNT'
     },{
-        resource: 'UPDATE_COURSE'
+        permission: 'UPDATE_BANK_ACCOUNT'
     }, {
-        resource: 'DELETE_COURSE'
+        permission: 'DELETE_BANK_ACCOUNT'
     }, {
-        resource: 'GET_COURSE'
+        permission: 'GET_BANK_ACCOUNT'
     }, {
-        resource: 'CREATE_SUBJECT'
+        permission: 'UPDATE_ACCOUNTS_CONFIG'
+    }, {
+        permission: 'CREATE_PRODUCT'
     },{
-        resource: 'UPDATE_SUBJECT'
+        permission: 'UPDATE_PRODUCT'
     }, {
-        resource: 'DELETE_SUBJECT'
+        permission: 'DELETE_PRODUCT'
     }, {
-        resource: 'GET_SUBJECT'
-    }, {
-        resource: 'CREATE_SCHOOL'
-    },{
-        resource: 'UPDATE_SCHOOL'
-    }, {
-        resource: 'DELETE_SCHOOL'
-    }, {
-        resource: 'GET_SCHOOL'
-    }, {
-        resource: 'CREATE_SYLLABUS'
-    },{
-        resource: 'UPDATE_SYLLABUS'
-    }, {
-        resource: 'DELETE_SYLLABUS'
-    }, {
-        resource: 'GET_SYLLABUS'
-    },],
+        permission: 'GET_PRODUCT'
+    }],
 
     Role: [{
         name: 'ADMIN'

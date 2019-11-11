@@ -7,43 +7,66 @@
 
 module.exports = {
   signup: async function (req, res) {
+    var auth = req.headers.authorization;
+    if (auth) {
+      var tmp = auth.split(' ');   // Split on a space, the original auth looks like  "Basic Y2hhcmxlczoxMjM0NQ==" and we need the 2nd part
+
+      var buf = new Buffer(tmp[1], 'base64'); // create a buffer and tell it the data coming in is base64
+      var plain_auth = buf.toString();        // read it back out as a string
+      var creds = plain_auth.split(':');      // split on a ':'
+      var username = creds[0];
+      var password = creds[1];
+    }else if(req.body.username && req.body.password){
+      var username = req.body.username;
+      var password = req.body.password;
+    }else{
+      res.statusCode = 401;
+      res.json({"success": true, "msg":"Credentials missing"});
+      return;
+    }
+    console.log(`Email: ${req.body.email}`);
     var person = await Person.create({name:req.body.name, 
       mobile: req.body.mobile, email: req.body.email})
       .intercept('E_UNIQUE', (err)=> {
         if(err.attrNames[0]=="mobile"){
           return {"code":"mobileAlreadyInUse", "msg": "Mobile number already registered"}
         }else{
-          return {"code":"emailAlreadyInUse", "msg": "Email already registered"}
+          return {"code":"emailAlreadyInUse", "msg": "Email already registered"};
         }
       })
       .intercept('UsageError', (err)=>{return {"code":"InvalidUser", "msg": "Invalid user"}}).fetch();
     var user;
     if(person){
-      var role = await Role.findOne({name: "GUEST"}).populate("resources");
+      var role = await Role.findOne({name: "GUEST"}).populate("permissions");
       await Person.update({id: person.id}, {role: role.id});
 
-      var resourceIds = [];
-      for (var i = 0; i <role.resources.length; i++) {
-        resourceIds[i] = role.resources[i].id;
+      var permissionIds = [];
+      for (var i = 0; i <role.permissions.length; i++) {
+        permissionIds[i] = role.permissions[i].id;
       }
-      await Person.addToCollection(person.id, "resources").members(resourceIds);
-      person = await Person.findOne({id: person.id}).populate("resources").populate("role");
+      await Person.addToCollection(person.id, "permissions").members(permissionIds);
+      person = await Person.findOne({id: person.id}).populate("permissions").populate("role");
 
       user = await UserLogin.create({loginType: "Portal", 
-      userid: req.body.userid, person: person.id, password: req.body.password })
-      .intercept('E_UNIQUE', ()=> {return {"code":"usernameAlreadyInUse", "msg": "Username already taken"}})
-      .intercept('UsageError', (err)=>{return {"code":"InvalidUser", "msg": "Invalid user"}}).fetch();
+      userid: username, person: person.id, password: password })
+      .intercept('E_UNIQUE', async ()=> {
+        await Person.destroyOne({id:person.id});
+        return {"code":"usernameAlreadyInUse", "msg": "Username already taken"}
+      })
+      .intercept({name: 'UsageError'}, async ()=>{
+        console.log("I am in usage error");
+        await Person.destroyOne({id:person.id});
+        return {"code":"InvalidUser", "msg": "Invalid user"}
+      }).fetch();
     }else{
       return res.successResponse(person, 400, null, false, "Failed to create user");
     }
 
-    // var user = await UserLogin.findOne({email: req.body.email}).populate("role");
     if(user){
-      // const hashedSentPassword = await sails.helpers.hash.with({inputStr:req.body.password});
-      person.token = await sails.helpers.jwt.with({payload:person});
+      person.token = await sails.helpers.jwt.with({payload:{uid: person.id}});
       return res.successResponse(person, 201, null, true, "User created successfully created successfully");
     }else{
-      await Person.destroy({id:person.id});
+      
       return res.successResponse(person, 400, null, false, "Failed to create person.");
     }
   },
@@ -53,16 +76,16 @@ module.exports = {
    */
   get: async function (req, res) {
     const payload = await sails.helpers.verifyJwt.with({"token": req.headers.authorization});
-    const isAuthorized = await sails.helpers.authorizeUser.with({token: req.headers.authorization, resource: "GET_USERS"});
+    const isAuthorized = await sails.helpers.authorizeUser.with({token: req.headers.authorization, permission: "GET_USERS"});
     if(isAuthorized){
       if(req.params.userid){
-        res.json(await UserLogin.findOne({id: req.params.userid}).populate("resources").populate("role"));
+        res.json(await UserLogin.findOne({id: req.params.userid}).populate("permissions").populate("role"));
       }else{
-        res.json(await UserLogin.find().populate("resources").populate("role"));
+        res.json(await UserLogin.find().populate("permissions").populate("role"));
       }
 
     }else{
-      res.json(await UserLogin.findOne({id: payload.id}).populate("resources").populate("role"));
+      res.json(await UserLogin.findOne({id: payload.id}).populate("permissions").populate("role"));
     }
   },
 
@@ -94,8 +117,8 @@ module.exports = {
 
     const hashedSentPassword = await sails.helpers.hash.with({inputStr:password});
     if (user && user.password==hashedSentPassword) {
-      var person = await Person.findOne({'id': user.person.id}).populate("role").populate("resources")
-      person.token = await sails.helpers.jwt.with({payload: user.person})
+      var person = await Person.findOne({'id': user.person.id}).populate("role").populate("permissions")
+      person.token = await sails.helpers.jwt.with({payload: {uid: person.id}})
       res.successResponse(person, 200, null);
     } else {
       return res.errResponse({"msg": "Invalid credentials"}, 403, null, false, "Invalid credentials");
@@ -110,7 +133,7 @@ module.exports = {
   },
 
   delete:async function(req, res){
-    const isAuthorized = await sails.helpers.authorizeUser.with({token: req.headers.authorization, "resource": "DELETE_USER"});
+    const isAuthorized = await sails.helpers.authorizeUser.with({token: req.headers.authorization, "permission": "DELETE_USER"});
     if(isAuthorized){
       try{
           let person = await Person.findOne({id: req.params.personId});
@@ -146,7 +169,7 @@ module.exports = {
       // If request specified a G Suite domain:
       //const domain = payload['hd'];
 
-      var user = await UserLogin.findOne({issuer_unique_userid: userid}).populate("resources").populate("role");
+      var user = await UserLogin.findOne({issuer_unique_userid: userid}).populate("permissions").populate("role");
       if(user){
         user.token = await sails.helpers.jwt.with({payload:user});        
         user.success = true;
@@ -159,14 +182,14 @@ module.exports = {
           .intercept('UsageError', (err)=>{return "invalid";}).fetch();
 
         if(user){
-          var role = await Role.findOne({name: "customer"}).populate("resources");
+          var role = await Role.findOne({name: "customer"}).populate("permissions");
           await UserLogin.update({id: user.id}, {role: role.id});
-          var resourceIds = [];
-          for (var i = 0; i <role.resources.length; i++) {
-            resourceIds[i] = role.resources[i].id;
+          var permissionIds = [];
+          for (var i = 0; i <role.permissions.length; i++) {
+            permissionIds[i] = role.permissions[i].id;
           }
-          await UserLogin.addToCollection(user.id, "resources").members(resourceIds);
-          user = await UserLogin.findOne({id: user.id}).populate("resources").populate("role");
+          await UserLogin.addToCollection(user.id, "permissions").members(permissionIds);
+          user = await UserLogin.findOne({id: user.id}).populate("permissions").populate("role");
           user.token = await sails.helpers.jwt.with({payload:user});
           user.success = true;
           res.json(user);
@@ -208,3 +231,53 @@ module.exports = {
   }
 };
 
+/*register: async function(req, res){
+    // var db = await sails.getDatastore().leaseConnection();
+    await sails.getDatastore()
+    .transaction(async function(db){
+      var person = await Person.create({name:req.body.name, 
+      mobile: req.body.mobile, email: req.body.email})
+      .usingConnection(db)
+      .fetch();
+      var user;
+      if(person){
+        var role = await Role.findOne({name: "GUEST"}).populate("permissions");
+        await Person.update({id: person.id}, {role: role.id});
+
+        var permissionIds = [];
+        for (var i = 0; i <role.permissions.length; i++) {
+          permissionIds[i] = role.permissions[i].id;
+        }
+        await Person.addToCollection(person.id, "permissions").members(permissionIds);
+        person = await Person.findOne({id: person.id}).populate("permissions").populate("role");
+
+        user = await UserLogin.create({loginType: "Portal", 
+        userid: req.body.userid, person: person.id, password: req.body.password })
+        .usingConnection(db)
+        .fetch();
+      }else{
+        return res.successResponse(person, 400, null, false, "Failed to create user");
+      }
+
+      // var user = await UserLogin.findOne({email: req.body.email}).populate("role");
+      if(user){
+        const hashedSentPassword = await sails.helpers.hash.with({inputStr:req.body.password});
+        person.token = await sails.helpers.jwt.with({payload:person});
+        return res.successResponse(person, 201, null, true, "User created successfully created successfully");
+      }else{
+        // await Person.destroy({id:person.id});
+        return res.successResponse(person, 400, null, false, "Failed to create person.");
+      }  
+    })
+    .intercept('E_UNIQUE', (err)=> {
+
+        if(err.attrNames[0]=="mobile"){
+          return {"code":"mobileAlreadyInUse", "msg": "Mobile number already registered"}
+        }else if(err.attrNames[0]=="email"){
+          return {"code":"emailAlreadyInUse", "msg": "Email already registered"}
+        }else if(err.attrNames[0]=="userid"){
+          return {"code":"emailAlreadyInUse", "msg": "Email already registered"}
+        }
+      })
+    .intercept('UsageError', (err)=>{return {"code":"InvalidUser", "msg": "Invalid user"}});
+  },*/

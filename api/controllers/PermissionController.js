@@ -1,5 +1,5 @@
 /**
- * SchoolController
+ * PermissionController
  *
  * @description :: Server-side actions for handling incoming requests.
  * @help        :: See https://sailsjs.com/docs/concepts/actions
@@ -8,7 +8,7 @@
 module.exports = {
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "CREATE_SCHOOL"})
+    ({token: req.headers.authorization, "permission": "CREATE_PERMISSION"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -19,13 +19,13 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let school = await School.create(req.body).fetch();
-          return res.successResponse(school, 201, null, true, "School created successfully");
+          let permission = await Permission.create(req.body).fetch();
+          return res.successResponse(permission, 201, null, true, "Permission created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
             break;
-          case 'E_UNIQUE': return res.successResponse({msg: "Unique constraint voilated"}, 400, null, false, "Unique constraint voilated");
+          case 'E_UNIQUE': return res.successResponse({code:err.code, msg: "Unique constraint voilated"}, 400, null, false, "Permission already exists");
           default: {
             throw err;
           }
@@ -41,7 +41,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SCHOOL"})
+      {token: req.headers.authorization, "permission": "UPDATE_PERMISSION"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -52,8 +52,11 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let school = await School.update({id: req.body.id}, req.body).fetch();
-        return res.successResponse(school, 200, null, true, "School updated successfully");
+        var mPermission = {};
+        mPermission.description = req.body.description;
+        mPermission.permission = req.body.permission;
+        let permission = await Permission.update({id: req.body.id},mPermission).fetch();
+        return res.successResponse(permission, 200, null, true, "Permission updated successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -73,7 +76,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "DELETE_SCHOOL"})
+      {token: req.headers.authorization, "permission": "DELETE_PERMISSION"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -84,8 +87,8 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let school = await School.destroy({id: req.params.id}).fetch();
-        return res.successResponse(school, 200, null, true, "School deleted successfully");
+          let permission = await Permission.destroy({id: req.params.id}).fetch();
+        return res.successResponse(permission, 200, null, true, "Permission deleted successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -105,11 +108,11 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var schools = await School.find(req.query);       
+    var permissions = await Permission.find(req.query);       
     }else{
-      var schools = await School.find();      
+      var permissions = await Permission.find();      
     }
-  return res.successResponse(schools, 200, null, true, '${schools.size()} schools are found.');
+  return res.successResponse(permissions, 200, null, true, '${permissions.size()} permissions are found.');
   }
 };
 

@@ -8,9 +8,6 @@
 module.exports = {
 
   attributes: {
-    topics:{
-        collection: "Topic"
-    },
     hasSubTopic:{
         type: "boolean",
         defaultsTo: false

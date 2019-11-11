@@ -22,6 +22,10 @@ module.exports = {
         isIn: ["SINGLE_CORRECT", "MULTIPLE_CORRECT", "NO_OPTIONS", "YES_NO", "TRUE_FALSE"],
         defaultsTo:"SINLGE_CORRECT"
     },
+    marks:{
+        type: "number",
+        defaultsTo: 1
+    },
     choices:{
         type: "json",
     },
@@ -29,25 +33,17 @@ module.exports = {
         type: "json",
         required: true,
     },
-    topics:{
-        collection: "Topic",
-        via: "questions"
-    },
     difficultyLevel:{
         type: "number",
         min:1,
         max:10,
         defaultsTo:3
     },
-    courses:{
-        collection: "Course"
-    },
-    subjects:{
-        collection: "Subject"
-    },
-    askedIn:{
-        collection: "exam",
-        via:"questions"
+    timeAllotted: {
+        type: "number",
+        min: 1,
+        max:360,
+        defaultsTo: 1
     },
     solution: {
         type:"string",

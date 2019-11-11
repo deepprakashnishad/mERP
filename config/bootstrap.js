@@ -59,35 +59,35 @@ async function createFirstUserLogin(){
   }
 }
 
-async function assignResourceToRoles() {
-  var roles = await Role.find().populate("resources");
+async function assignPermissionToRoles() {
+  var roles = await Role.find().populate("permissions");
   for (var i = 0; i < roles.length; i++) {
     var role = roles[i];
-    if(role.resources.length==0){
-      var resources = [];
-      sails.log.debug('Assigning resources to role ' + role.name);
+    if(role.permissions.length==0){
+      var permissions = [];
+      sails.log.debug('Assigning permissions to role ' + role.name);
       if(role.name=="ADMIN"){
-        resources = await Resource.find();
+        permissions = await Permission.find();
       }else if(role.name=="TEACHER"){
-        resources = await Resource.find({
-          resource: {in:["CREATE_TOPIC", "UPDATE_TOPIC", "DELETE_TOPIC", "GET_TOPIC"]}
+        permissions = await Permission.find({
+          permission: {in:["CREATE_TOPIC", "UPDATE_TOPIC", "DELETE_TOPIC", "GET_TOPIC"]}
         });
       }else if(role.name=="GUEST"){
-        resources = await Resource.find({
-          resource: {in:["GET_TOPIC"]}
+        permissions = await Permission.find({
+          permission: {in:["GET_TOPIC"]}
         });
       }
-      await Role.addToCollection(role.id, "resources").members(getResourceIds(resources));
+      await Role.addToCollection(role.id, "permissions").members(getPermissionIds(permissions));
     }else{
-      sails.log.debug((role.name + "role has resources so skipping resource assignment").grey);
+      sails.log.debug((role.name + "role has permissions so skipping permission assignment").grey);
     }
   }
 }
 
-async function assignResourceToFirstAdmin(){
-  var person = await Person.findOne({"mobile":"0000000000"}).populate("resources");
+async function assignPermissionToFirstAdmin(){
+  var person = await Person.findOne({"mobile":"0000000000"}).populate("permissions");
   if(person){
-    const adminRole = await Role.findOne({name: "ADMIN"}).populate("resources");
+    const adminRole = await Role.findOne({name: "ADMIN"}).populate("permissions");
     if(person.role==null){
       sails.log.debug('Assigning role to first admin user');
       await Person.update({id:person.id}, {role: adminRole.id});
@@ -95,25 +95,25 @@ async function assignResourceToFirstAdmin(){
     }else{
       sails.log.debug(("Role already assigned").grey);
     }
-    if(person.resources.length==0){
-      sails.log.debug('Assigning resource to first admin user');
-      await Person.addToCollection(person.id, "resources").members(getResourceIds(adminRole.resources));
-      sails.log.debug('Resource assigned successfully to first user');
+    if(person.permissions.length==0){
+      sails.log.debug('Assigning permission to first admin user');
+      await Person.addToCollection(person.id, "permissions").members(getPermissionIds(adminRole.permissions));
+      sails.log.debug('Permission assigned successfully to first user');
     }else{
-      sails.log.debug(("Resources already assigned to first user").grey);
+      sails.log.debug(("Permissions already assigned to first user").grey);
     }
   }else{
     sails.log.debug("No user found");
   }
 }
 
-function getResourceIds(resources) {
+function getPermissionIds(permissions) {
   
-  var resourceIds = [];
-  for (var i = 0; i < resources.length; i++) {
-    resourceIds[i] = resources[i].id;
+  var permissionIds = [];
+  for (var i = 0; i < permissions.length; i++) {
+    permissionIds[i] = permissions[i].id;
   }
-  return resourceIds;
+  return permissionIds;
 }
 
 module.exports.bootstrap = async function(done) {
@@ -139,8 +139,8 @@ module.exports.bootstrap = async function(done) {
   if (sails.config.seed && hasSeedInfo()) {
     async.series([doSeed], done);
     createFirstUserLogin();
-    assignResourceToRoles();
-    assignResourceToFirstAdmin();
+    assignPermissionToRoles();
+    assignPermissionToFirstAdmin();
   }else{
     return done();
   }

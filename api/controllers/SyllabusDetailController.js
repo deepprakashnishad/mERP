@@ -13,7 +13,7 @@ module.exports = {
    */
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+    ({token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired", msg: "Permission denied. Token Expired"}, 403, null, false, "Permission denied");
     })
@@ -63,7 +63,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -108,7 +108,7 @@ module.exports = {
 
   reorder: async function(req,res){
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -146,7 +146,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -175,7 +175,7 @@ module.exports = {
 
   levelUpgrade: async function(req, res){
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_SYLLABUS"})
+      {token: req.headers.authorization, "permission": "UPDATE_SYLLABUS"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })

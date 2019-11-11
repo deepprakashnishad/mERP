@@ -7,7 +7,7 @@
 
 module.exports = {
   attributes: {
-    resource: {
+    permission: {
         type: "String",
         required: true,
         unique: true,
@@ -18,11 +18,11 @@ module.exports = {
     },
     persons: {
         collection: "person",
-        via: "resources"
+        via: "permissions"
     },
     roles:{
         collection: "role",
-        via: "resources"
+        via: "permissions"
     }
   },
 

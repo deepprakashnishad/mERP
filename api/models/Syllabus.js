@@ -8,15 +8,6 @@
 module.exports = {
 
   attributes: {
-    board:{
-        model: "Board"
-    },
-    course:{
-        model: "Course"
-    },
-    subject:{
-        model: "Subject"
-    },
     sylDetail:{
         collection: "SylDetail",
         via: "syllabus"

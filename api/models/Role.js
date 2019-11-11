@@ -20,8 +20,8 @@ module.exports = {
     description:{
         type: "string"
     },
-    resources:{
-        collection: "resource",
+    permissions:{
+        collection: "permission",
         via: "roles"
     }
   },

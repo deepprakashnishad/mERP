@@ -37,8 +37,8 @@ module.exports = {
     role:{
         model: "role",
     },
-    resources:{
-        collection: "resource",
+    permissions:{
+        collection: "permission",
         via:"persons"
     },
     status:{

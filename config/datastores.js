@@ -52,6 +52,11 @@ module.exports.datastores = {
     url: 'mysql://root:password@localhost:3306/academic'
   },
 
+  postgresql:{
+    adapter: 'sails-postgresql',
+    url: 'postgresql://postgres:pass@localhost:5432/academic',
+  },
+
   default:{
     adapter: 'sails-mongo',
       // url: 'mongodb+srv://academica:***REMOVED***@cluster-belgium-ktbv8.gcp.mongodb.net/test?retryWrites=true'
@@ -59,5 +64,4 @@ module.exports.datastores = {
     // adapter: 'sails-mongo',
     url: 'mongodb://localhost:27017/academic'
   },
-
 };

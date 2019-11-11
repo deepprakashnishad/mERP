@@ -16,18 +16,6 @@ module.exports = {
         type: "string",
         required: true
     },
-    boards:{
-        collection: "Board",
-        via: "courses"
-    },
-    subjects:{
-        collection: "Subject",
-        via: "courses"
-    },
-    schools:{
-        collection: "School",
-        via: "courses"
-    },
     level:{
         type: "number",
         isInteger: true,

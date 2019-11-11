@@ -8,7 +8,7 @@
 module.exports = {
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "CREATE_ROLE"})
+    ({token: req.headers.authorization, "permission": "CREATE_ROLE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -42,7 +42,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_ROLE"})
+      {token: req.headers.authorization, "permission": "UPDATE_ROLE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -70,9 +70,9 @@ module.exports = {
     }
   },
 
-  updateRoleResources: async function(req, res){
+  updateRolePermissions: async function(req, res){
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_ROLE"})
+      {token: req.headers.authorization, "permission": "UPDATE_ROLE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -83,12 +83,12 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let resourceIds = [];
-        for(let i=0; i< req.body.resources.length;i++){
-          resourceIds.push(req.body.resources[i].id);
+        let permissionIds = [];
+        for(let i=0; i< req.body.permissions.length;i++){
+          permissionIds.push(req.body.permissions[i].id);
         }
-        await Role.replaceCollection(req.body.id, "resources").members(resourceIds);
-        let role = await Role.findOne({"id": req.body.id}).populate("resources");
+        await Role.replaceCollection(req.body.id, "permissions").members(permissionIds);
+        let role = await Role.findOne({"id": req.body.id}).populate("permissions");
         return res.successResponse(role, 200, null, true, "Role updated successfully");
       }catch(err){
         switch(err){
@@ -109,7 +109,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "DELETE_ROLE"})
+      {token: req.headers.authorization, "permission": "DELETE_ROLE"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -141,9 +141,9 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var roles = await Role.find(req.query).populate("resources");       
+    var roles = await Role.find(req.query).populate("permissions");       
     }else{
-      var roles = await Role.find().populate("resources");      
+      var roles = await Role.find().populate("permissions");      
     }
   return res.successResponse(roles, 200, null, true, '${roles.size()} roles are found.');
   }

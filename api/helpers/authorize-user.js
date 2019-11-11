@@ -11,7 +11,7 @@ module.exports = {
     token:{ 
       type:"ref"
     },
-    resource:{
+    permission:{
       type: "string",
       required: true
     }
@@ -33,11 +33,10 @@ module.exports = {
                 .intercept('invalidToken', ()=>'invalidToken')
                 .intercept('tokenExpired', ()=>'tokenExpired');
       try{
-        var user = await Person.findOne({id: payload.id}).populate("resources");
-        // exits.success(user.resources);
-        for (var i = 0; i < user.resources.length; i++) {
-          if(user.resources[i].resource == inputs.resource){
-            return exits.success(true);
+        var user = await Person.findOne({id: payload.uid}).populate("permissions");
+        for (var i = 0; i < user.permissions.length; i++) {
+          if(user.permissions[i].permission == inputs.permission){
+            return exits.success(user);
           }
         }
       }catch(err){

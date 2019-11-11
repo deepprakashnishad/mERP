@@ -1,5 +1,5 @@
 /**
- * ExamController
+ * FacetController
  *
  * @description :: Server-side actions for handling incoming requests.
  * @help        :: See https://sailsjs.com/docs/concepts/actions
@@ -8,7 +8,7 @@
 module.exports = {
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "resource": "CREATE_EXAM"})
+    ({token: req.headers.authorization, "permission": "CREATE_FACET"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -19,8 +19,8 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let exam = await Exam.create(req.body).fetch();
-          return res.successResponse(exam, 201, null, true, "Exam created successfully");
+          let facet = await Facet.create(req.body).fetch();
+          return res.successResponse(facet, 201, null, true, "Facet created successfully");
       }catch(err){
         switch(err.code){
           case 'UsageError': return res.badRequest(err);
@@ -41,7 +41,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "UPDATE_EXAM"})
+      {token: req.headers.authorization, "permission": "UPDATE_FACET"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -52,8 +52,8 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let exam = await Exam.update({id: req.body.id}, req.body).fetch();
-        return res.successResponse(exam, 200, null, true, "Exam updated successfully");
+        let facet = await Facet.updateOne({id: req.body.id}, req.body);
+        return res.successResponse(facet, 200, null, true, "Facet updated successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -73,7 +73,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "resource": "DELETE_EXAM"})
+      {token: req.headers.authorization, "permission": "DELETE_FACET"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -84,8 +84,8 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-          let exam = await Exam.destroy({id: req.params.id}).fetch();
-        return res.successResponse(exam, 200, null, true, "Exam deleted successfully");
+          let facet = await Facet.destroyOne({id: req.params.id});
+        return res.successResponse(facet, 200, null, true, "Facet deleted successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -105,11 +105,12 @@ module.exports = {
    */
   get: async function (req, res) {
     if(req.query){
-    var exams = await Exam.find(req.query);       
+    var facets = await Facet.find(req.query);       
     }else{
-      var exams = await Exam.find();      
+      var facets = await Facet.find();      
     }
-  return res.successResponse(exams, 200, null, true, '${exams.size()} exams are found.');
+  return res.successResponse(facets, 200, null, true, '${facets.size()} facets are found.');
   }
 };
+
 
