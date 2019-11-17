@@ -8,7 +8,7 @@
 module.exports = {
   create: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with
-    ({token: req.headers.authorization, "permission": "CREATE_TAG"})
+    ({token: req.headers.authorization, "permission": "TAG_CONFIG"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -41,7 +41,7 @@ module.exports = {
    */
   update: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "permission": "UPDATE_TAG"})
+      {token: req.headers.authorization, "permission": "TAG_CONFIG"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
@@ -73,7 +73,7 @@ module.exports = {
    */
   delete: async function (req, res) {
     const isAuthorized = await sails.helpers.authorizeUser.with(
-      {token: req.headers.authorization, "permission": "DELETE_TAG"})
+      {token: req.headers.authorization, "permission": "TAG_CONFIG"})
     .intercept('tokenExpired', ()=>{
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })

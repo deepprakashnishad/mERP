@@ -79,6 +79,21 @@ module.exports.routes = {
   'DELETE /Accounts/PaymentTerms/:id': {controller: "Accounts", action:"deletePaymentTerm"},
   'GET /Accounts/PaymentTerms': {controller: "Accounts", action:"getPaymentTerms"},  
 
+  'POST /Accounts/Tax': {controller: "Accounts", action:"createTax"},
+  'PUT /Accounts/Tax': {controller: "Accounts", action:"updateTax"},
+  'DELETE /Accounts/Tax/:id': {controller: "Accounts", action:"deleteTax"},
+  'GET /Accounts/Tax': {controller: "Accounts", action:"getTaxes"},  
+
+  'POST /Accounts/tax-accounts': {controller: "Accounts", action:"createTaxAccount"},
+  'PUT /Accounts/tax-accounts': {controller: "Accounts", action:"updateTaxAccount"},
+  'DELETE /Accounts/tax-accounts/:id': {controller: "Accounts", action:"deleteTaxAccount"},
+  'GET /Accounts/tax-accounts': {controller: "Accounts", action:"getTaxAccounts"},  
+
+  'POST /Accounts/tax-groups': {controller: "Accounts", action:"createTaxGroup"},
+  'PUT /Accounts/tax-groups': {controller: "Accounts", action:"updateTaxGroup"},
+  'DELETE /Accounts/tax-groups/:id': {controller: "Accounts", action:"deleteTaxGroup"},
+  'GET /Accounts/tax-groups': {controller: "Accounts", action:"getTaxGroups"},  
+
   'POST /Brand': {controller: "Brand", action:"create"},
   'DELETE /Brand/:id': {controller: "Brand", action:"delete"},
   'PUT /Brand': {controller: "Brand", action:"update"},
@@ -143,4 +158,9 @@ module.exports.routes = {
   'DELETE /Price/:storeid/:productid': {controller: "Price", action:"delete"},
   'PUT /Price': {controller: "Price", action:"update"},
   'GET /Price': {controller: "Price", action:"get"},
+
+  'POST /Tag': {controller: "Tag", action:"create"},
+  'DELETE /Tag/:storeid/:productid': {controller: "Tag", action:"delete"},
+  'PUT /Tag': {controller: "Tag", action:"update"},
+  'GET /Tag': {controller: "Tag", action:"get"},
 };

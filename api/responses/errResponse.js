@@ -4,7 +4,7 @@
  * This will be available in controllers as res.successResponse('foo');
  */
 
-module.exports = function(data, statusCode, viewFilePath, success, msg) {
+module.exports = function(data, statusCode) {
 
   var req = this.req;
   var res = this.res;
@@ -14,19 +14,11 @@ module.exports = function(data, statusCode, viewFilePath, success, msg) {
     result = data;
   }
 
-  if(success){
-    result.success = success;
-  }
-
-  if(msg){
-    result.msg = msg;
-  }
-
   // If the user-agent wants a JSON response, send json
   if (req.wantsJSON) {
     return res.status(statusCode).json(result);
   }
-
+/*
   // Set status code and view locals
   res.status(statusCode);
   for (var key in result) {
@@ -41,5 +33,5 @@ module.exports = function(data, statusCode, viewFilePath, success, msg) {
 
     // Otherwise, serve the `views/mySpecialView.*` page
     res.render(viewFilePath);
-  });
+  });*/
 }

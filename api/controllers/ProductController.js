@@ -66,7 +66,6 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        req.body.brand = req.body.brand.id;
         let product = await Product.updateOne({id: req.body.id}, req.body);
 
         return res.successResponse(product, 200, null, true, "Product updated successfully");

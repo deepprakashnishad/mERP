@@ -75,6 +75,60 @@ module.exports = {
         permission: 'GET_PRODUCT'
     }],
 
+    Facet: [{
+        title: "Color",
+        valueType: "Enumeration",
+        values:["Red", "Green", "Yellow", "Blue", "Pink", "Magenta", "Violet"]
+    },{
+        title: "Size",
+        valueType: "Enumeration",
+        values:["XXL", "XL", "L", "M", "S", "XS", "XXS"]
+    }],
+
+    Category: [{
+        title: "Saleable"
+    },{
+        title: "Raw Material"
+    },{
+        title: "Clothes"
+    },{
+        title: "Shoes"
+    },{
+        title: "Women"
+    },{
+        title: "Men"
+    },{
+        title: "Pants"
+    },{
+        title: "Shirts"
+    },{
+        title: "T-Shirts"
+    },{
+        title: "Kurtas"
+    },{
+        title: "Kurtis"
+    },{
+        title: "Leggings"
+    },{
+        title: "Salwars"
+    },{
+        title: "Party Wear"
+    },{
+        title: "Casuals"
+    },{
+        title: "Electronics"
+    },{
+        title: "Mobiles"
+    },{
+        title: "Computers"
+    },{
+        title: "Earphones"
+    },{
+        title: "Mobile Accessories"
+    },{
+        title: "Laptops"
+    }],
+
     Role: [{
         name: 'ADMIN'
     }, {
