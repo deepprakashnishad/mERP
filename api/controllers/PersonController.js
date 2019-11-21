@@ -146,18 +146,35 @@ module.exports = {
       return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
     })
     .intercept('invalidToken', ()=>{
-      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
-    }).intercept('dbError', ()=>{
-      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied. Invalid Token");
+    }).intercept('dbError', (result)=>{
+      return res.successResponse({code: "dbError"}, 500, null, false, "Database Error");
     });
     if(isAuthorized){
-        res.json(await Person.find({
-          or: [
-            {name: {contains: req.query.strQuery}},
-            {mobile: {contains: req.query.strQuery}},
-            {email: {contains: req.query.strQuery}},
-          ]          
-        }).populate("permissions").populate("role"));
+      var db = Person.getDatastore().manager;
+      var rawCollection = db.collection(Person.tableName);
+      var result=rawCollection.find({
+        $or: [
+          {name: {'$regex': req.query.strQuery, '$options':'i'}},
+          {email: {'$regex': req.query.strQuery, '$options':'i'}},
+          {mobile: {'$regex': req.query.strQuery, '$options':'i'}}
+        ]}).toArray(async function (err, results) {
+        
+        if (err) {
+          console.log("hello");
+          return res.serverError(err);
+        }
+        var mResults = await sails.helpers.renameIdField.with({inputArr: results})
+                  .intercept('error', ()=>{
+                    res.serverError("Error in helper");
+                  });
+        /*results = results.map(ele=>{
+          ele['id'] = ele['_id'];
+          delete ele['_id'];
+          return ele;
+        });*/
+        return res.ok(mResults);
+      });
     }else if(req.headers.authorization){
       const payload = await sails.helpers.verifyJwt.with({"token": req.headers.authorization})
       .intercept('invalidToken', ()=>{
@@ -233,6 +250,95 @@ module.exports = {
     }else{
       return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
     }
-  }
+  },
+
+  createTeam: async function (req, res) {
+    const user = await sails.helpers.authorizeUser.with
+    ({token: req.headers.authorization, "permission": "TEAM_EDITOR"})
+    .tolerate(()=>false)
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
+    });;
+
+    if (user) {
+      let team = {};
+      team = req.body;
+      team.createdBy = user.id;
+      var resTeam = await Team.create(team).fetch();  
+      return res.successResponse(resTeam, 201, null, true, `Team ${resTeam.name} created successfully`);
+
+    } else {
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  /**
+   * `PersonController.update()`
+   */
+  updateTeam: async function (req, res) {
+    const user = await sails.helpers.authorizeUser.with
+    ({token: req.headers.authorization, "permission": "TEAM_EDITOR"})
+    .intercept('tokenExpired', ()=>{
+      return res.successResponse({code:"tokenExpired"}, 403, null, false, "Permission denied. Token Expired.");
+    })
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({code: "invalidToken"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({code: "dbError"}, 500, null, false, "Some database error occured");
+    });
+    
+    if (user) {
+      let team = req.body;
+      team.modifiedBy = user.id;
+      var resTeam = await Team.updateOne({id: req.body.id}, req.body);
+      return res.successResponse(resTeam, 200, null, true, `Team ${resTeam.name} updated successfully`);
+    } else {
+        return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");    
+    }
+  },
+
+  /**
+   * `PersonController.delete()`
+   */
+  deleteTeam: async function (req, res) {
+    const isAuthorized = await sails.helpers.authorizeUser.with
+    ({token: req.headers.authorization, "permission": "TEAM_EDITOR"})
+    .intercept(()=>{return false});
+    
+    if (isAuthorized) {
+      var team = await Team.destroyOne({id: req.params.id})
+      .intercept('UsageError', (err)=>{
+        return res.successResponse({msg: "Failed to delete person"}, 400, null, false, "Failed to delete person.");
+      });  
+    } else {
+        return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");    
+    }
+    return res.successResponse(team, 200, null, true, `Team ${team.name} deleted successfully`);    
+  },
+
+  /**
+   * `PersonController.get()`
+   */
+  getTeams: async function (req, res) {
+    if(req.query){
+      res.json(await Team.find(req.query));
+    }else{
+      res.json(await Team.find());
+    }
+  },
+
+  fetchFilteredTeamList: async function(req,res){
+    var db = Team.getDatastore().manager;
+    var rawCollection = db.collection(Team.tableName);
+    var result=rawCollection.find({name: {'$regex': req.query.strQuery, '$options':'i'}}).toArray(function (err, results) {
+      if (err) return res.serverError(err);
+      return res.ok(results);
+    });
+  },
 };
 

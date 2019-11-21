@@ -73,6 +73,10 @@ module.exports = {
         permission: 'DELETE_PRODUCT'
     }, {
         permission: 'GET_PRODUCT'
+    },{
+        permission: 'CREATE_EDIT_INVOICE',
+    },{
+        permission: 'TEAM_EDITOR',
     }],
 
     Role: [{

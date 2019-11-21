@@ -117,6 +117,19 @@ function getPermissionIds(permissions) {
   return permissionIds;
 }
 
+async function createIndices(){
+  var db = Person.getDatastore().manager;
+  db.collection(Person.tableName).createIndex({name:"text", mobile: "text", email: "text"});
+
+  db = Team.getDatastore().manager;
+  db.collection(Team.tableName).createIndex({name:"text"});
+
+  db = Product.getDatastore().manager;
+  db.collection(Product.tableName).createIndex({name:"text"});
+
+  sails.log.info("Indices created")
+}
+
 module.exports.bootstrap = async function(done) {
 
   // By convention, this is a good place to set up fake data during development.
@@ -137,11 +150,13 @@ module.exports.bootstrap = async function(done) {
 
   // Don't forget to trigger `done()` when this bootstrap function's logic is finished.
   // (otherwise your server will never lift, since it's waiting on the bootstrap)
+  
   if (sails.config.seed && hasSeedInfo()) {
     async.series([doSeed], done);
     createFirstUserLogin();
     assignPermissionToRoles();
     assignPermissionToFirstAdmin();
+    createIndices();
   }else{
     return done();
   }

@@ -1,9 +1,4 @@
-/**
- * BankController
- *
- * @description :: Server-side actions for handling incoming requests.
- * @help        :: See https://sailsjs.com/docs/concepts/actions
- */
+var ObjectId = require('mongodb').ObjectID;
 
 module.exports = {
 
@@ -106,7 +101,6 @@ module.exports = {
       return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
     });
     if(isAuthorized){
-      console.log(req.params);
       try{
         let paymentTerm = await PaymentTerm.destroyOne({id: req.params.id});
         return res.successResponse(paymentTerm, 200, null, true, "Payment term deleted successfully");
@@ -127,7 +121,6 @@ module.exports = {
   getPaymentTerms: async function(req, res){
     try{
       let paymentTerms = await PaymentTerm.find(req.query);
-      console.log(paymentTerms);
       return res.successResponse(paymentTerms, 200, null, true, "Payment term retrieved successfully");
     }catch(err){
       switch(err){
@@ -449,7 +442,7 @@ module.exports = {
     }
   },
 
-  updateTaxAccount: async function(req, res){
+  updateTaxGroup: async function(req, res){
     const user = await sails.helpers.authorizeUser.with(
       {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
     .intercept('invalidToken', ()=>{
@@ -462,8 +455,8 @@ module.exports = {
         
         let taxGroup=req.body;
 
-        let mTaxGroup = await TaxGroup.updateOne({id: taxGroup.id}, taxGroup);
-        return res.successResponse(mTaxAccount, 200, null, true, "Payment term updated successfully");
+        let mTaxGroup = await TaxAccount.updateOne({id: taxGroup.id}, taxGroup);
+        return res.successResponse(mTaxGroup, 200, null, true, "Tax Account Group updated successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
@@ -521,5 +514,185 @@ module.exports = {
       }
     }
   },  
+
+  createFiscalPosition: async function (req, res) {
+    const user = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+    });
+    if(user){
+      try{
+        let fiscalPosition=req.body;
+        fiscalPosition.createdBy = user.id;
+        let resFiscalPosition = await FiscalPosition.create(fiscalPosition).fetch();
+        return res.successResponse(resFiscalPosition, 201, null, true, "Tax created successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.errResponse({msg: "Internal server error"}, 400);
+          default: {
+            return res.serverError({msg: "Internal server error"});
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  updateFiscalPosition: async function(req, res){
+    const user = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+    });
+    if(user){
+      try{
+        
+        let fiscalPosition=req.body;
+
+        let mFiscalPosition = await FiscalPosition.updateOne({id: fiscalPosition.id}, fiscalPosition);
+        return res.successResponse(mFiscalPosition, 200, null, true, "Tax Account Group updated successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.badRequest(err);
+            break;
+          default: {
+            throw err;
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  /**
+   * `ClassroomSyllabusController.delete()`
+   */
+  deleteFiscalPosition: async function (req, res) {
+    const isAuthorized = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+    });
+    if(isAuthorized){
+      try{
+        let fiscalPosition = await FiscalPosition.destroyOne({id: req.params.id});
+        return res.successResponse(fiscalPosition, 200, null, true, "Fiscal Position deleted successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.badRequest(err);
+            break;
+          default: {
+            throw err;
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  getFiscalPositions: async function(req, res){
+    try{
+      let fiscalPositions = await FiscalPosition.find(req.query);
+      return res.successResponse(fiscalPositions, 200, null, true, "Tax groups retrieved successfully");
+    }catch(err){
+      switch(err){
+        case 'UsageError': return res.badRequest(err);
+          break;
+        default: {
+          throw err;
+        }
+      }
+    }
+  },
+
+  getTaxAccountsByIds: async function(req, res){
+    var arrTaxAccountIdMap = req.body;
+    var taxAccountIds=[];
+    var arrTaxAccountMap = [];
+    arrTaxAccountIdMap.every(ele=>{
+      if(taxAccountIds.indexOf(ele.taxAccountId)===-1){
+        taxAccountIds.push(ele.taxAccountId);
+      }
+      if(taxAccountIds.indexOf(ele.taxAccountToApplyId)===-1){
+        taxAccountIds.push(ele.taxAccountToApplyId); 
+      }
+    });
+    var taxAccounts = await TaxAccount.find({
+      id: {in: taxAccountIds}
+    });
+
+    arrTaxAccountIdMap.every(ele=>{
+      var tempTaxAccount = taxAccounts.find(taxAccount=>taxAccount.id===ele.taxAccountId);
+      var tempTaxAccountToApply = taxAccounts.find(taxAccount=> taxAccount.id===ele.taxAccountToApplyId);
+      arrTaxAccountMap.push({taxAccount: tempTaxAccount, taxAccountToApply: tempTaxAccountToApply});
+    });
+    res.ok(arrTaxAccountMap);
+  },
+
+  getTaxesByIds: async function(req, res){
+    var arrTaxIdMap = req.body;
+    var taxIds=[];
+    var arrTaxMap = [];
+    arrTaxIdMap.every(ele=>{
+      if(taxIds.indexOf(ele.taxId)===-1){
+        taxIds.push(ele.taxId);
+      }
+      if(taxIds.indexOf(ele.taxToApplyId)===-1){
+        taxIds.push(ele.taxToApplyId); 
+      }
+    });
+    var taxes = await Tax.find({
+      id: {in: taxIds}
+    });
+
+    arrTaxIdMap.every(ele=>{
+      var tempTax = taxes.find(tax=>tax.id===ele.taxId);
+      var tempTaxToApply = taxes.find(tax=> tax.id===ele.taxToApplyId);
+      arrTaxMap.push({tax: tempTax, taxToApply: tempTaxToApply});
+    });
+    res.ok(arrTaxMap);
+  },
+
+  getFiscalPositionById: async function(req, res){
+    var db = FiscalPosition.getDatastore().manager;
+    var rawCollection = db.collection(FiscalPosition.tableName);
+    rawCollection.aggregate([
+      {
+        "$match":{"_id": new ObjectId(req.query.id)}
+      },
+      {
+        "$unwind":{
+          path: "$arrTaxMap"
+        }
+      },
+      {
+        "$lookup":{
+          "from": "$arrTaxMap",
+          "localField":"arrTaxMap.taxAccountId",
+          "foreignField": "_id",
+          "as": "arrTaxMapObject"
+        }
+      }
+    ]).toArray(function (err, results) {
+      if (err) return res.serverError(err);
+      console.log(results);
+      results = results.map(ele=>{
+        ele['id'] = ele['_id'];
+        delete ele['_id'];
+        return ele;
+      });
+      return res.ok(results);
+    });
+  }
 };
 

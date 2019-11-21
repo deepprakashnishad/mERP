@@ -183,6 +183,21 @@ module.exports = {
     return res.successResponse(products, 200, null, true, '${products.size()} products are found.');
   },
 
+  fetchFilteredList: async function(req,res){
+    var db = Product.getDatastore().manager;
+    var rawCollection = db.collection(Product.tableName);
+    rawCollection.find(
+      {name: {'$regex': req.query.strQuery, '$options':'i'}}).toArray(function (err, results) {
+      if (err) return res.serverError(err);
+      results = results.map(ele=>{
+        ele['id'] = ele['_id'];
+        delete ele['_id'];
+        return ele;
+      });
+      return res.ok(results);
+    });
+  },
+
   getProductById: async function(req, res){
     var product = await Product.findOne({id: req.params.id});
     return res.successResponse(product, 200, null, true, `${product.name} has been found`);
@@ -282,5 +297,3 @@ module.exports = {
     }
   }
 };
-
-
