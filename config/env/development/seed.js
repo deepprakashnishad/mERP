@@ -77,6 +77,8 @@ module.exports = {
         permission: 'CREATE_EDIT_INVOICE',
     },{
         permission: 'TEAM_EDITOR',
+    },{
+        permission: 'MODIFY_ADDRESS_CONFIG',
     }],
 
     Role: [{

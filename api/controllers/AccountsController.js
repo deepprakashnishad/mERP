@@ -693,6 +693,106 @@ module.exports = {
       });
       return res.ok(results);
     });
-  }
+  },
+
+  createJournal: async function (req, res) {
+    const user = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+    });
+    if(user){
+      try{
+        let journal=req.body;
+        journal.createdBy = user.id;
+        let resJournal = await Journal.create(journal).fetch();
+        return res.successResponse(resJournal, 201, null, true, "Tax created successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.errResponse({msg: "Internal server error"}, 400);
+          default: {
+            return res.serverError({msg: "Internal server error"});
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  updateJournal: async function(req, res){
+    const user = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+    });
+    if(user){
+      try{
+        
+        let journal=req.body;
+
+        let mJournal = await Journal.updateOne({id: journal.id}, journal);
+        return res.successResponse(mJournal, 200, null, true, "Tax Account Group updated successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.badRequest(err);
+            break;
+          default: {
+            throw err;
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  /**
+   * `ClassroomSyllabusController.delete()`
+   */
+  deleteJournal: async function (req, res) {
+    const isAuthorized = await sails.helpers.authorizeUser.with(
+      {token: req.headers.authorization, "permission": "UPDATE_ACCOUNTS_CONFIG"})
+    .intercept('invalidToken', ()=>{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }).intercept('dbError', ()=>{
+      return res.successResponse({msg: "Some database error occured"}, 500, null, false, "Some database error occured");
+    });
+    if(isAuthorized){
+      try{
+        let journal = await Journal.destroyOne({id: req.params.id});
+        return res.successResponse(journal, 200, null, true, "Fiscal Position deleted successfully");
+      }catch(err){
+        switch(err){
+          case 'UsageError': return res.badRequest(err);
+            break;
+          default: {
+            throw err;
+          }
+        }
+      }
+    }else{
+      return res.successResponse({msg: "Permission denied"}, 403, null, false, "Permission denied");
+    }
+  },
+
+  getJournals: async function(req, res){
+    try{
+      let journals = await Journal.find(req.query);
+      return res.successResponse(journals, 200, null, true, "Tax groups retrieved successfully");
+    }catch(err){
+      switch(err){
+        case 'UsageError': return res.badRequest(err);
+          break;
+        default: {
+          throw err;
+        }
+      }
+    }
+  },
 };
 

@@ -65,6 +65,16 @@ module.exports.routes = {
   'PUT /Address': {controller: "Address", action:"update"},
   'GET /Address': {controller: "Address", action:"get"},
 
+  'POST /Address/country': {controller: "Address", action:"createCountry"},
+  'DELETE /Address/country/:id': {controller: "Address", action:"deleteCountry"},
+  'PUT /Address/country': {controller: "Address", action:"updateCountry"},
+  'GET /Address/country': {controller: "Address", action:"getCountries"},
+
+  'POST /Address/country-group': {controller: "Address", action:"createCountryGroup"},
+  'DELETE /Address/country-group/:id': {controller: "Address", action:"deleteCountryGroup"},
+  'PUT /Address/country-group': {controller: "Address", action:"updateCountryGroup"},
+  'GET /Address/country-group': {controller: "Address", action:"getCountryGroup"},
+
   'POST /Person': {controller: "Person", action:"create"},
   'DELETE /Person/:id': {controller: "Person", action:"delete"},
   'PUT /Person': {controller: "Person", action:"update"},  
@@ -106,6 +116,11 @@ module.exports.routes = {
   'DELETE /Accounts/fiscal-position/:id': {controller: "Accounts", action:"deleteFiscalPosition"},
   'GET /Accounts/fiscal-position': {controller: "Accounts", action:"getFiscalPositions"},
   'GET /Accounts/fiscal-position/getFiscalPositionById': {controller: "Accounts", action:"getFiscalPositionById"},
+
+  'POST /Accounts/journal': {controller: "Accounts", action:"createJournal"},
+  'PUT /Accounts/journal': {controller: "Accounts", action:"updateJournal"},
+  'DELETE /Accounts/journal/:id': {controller: "Accounts", action:"deleteJournal"},
+  'GET /Accounts/journal': {controller: "Accounts", action:"getJournals"},
 
   'POST /Brand': {controller: "Brand", action:"create"},
   'DELETE /Brand/:id': {controller: "Brand", action:"delete"},
@@ -177,4 +192,9 @@ module.exports.routes = {
   'DELETE /Tag/:storeid/:productid': {controller: "Tag", action:"delete"},
   'PUT /Tag': {controller: "Tag", action:"update"},
   'GET /Tag': {controller: "Tag", action:"get"},
+
+  'POST /Invoice': {controller: "Invoice", action:"create"},
+  // 'DELETE /Invoice/:storeid/:invoiceId': {controller: "Invoice", action:"delete"},
+  'PUT /Invoice': {controller: "Invoice", action:"update"},
+  'GET /Invoice': {controller: "Invoice", action:"get"},
 };

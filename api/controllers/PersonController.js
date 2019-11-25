@@ -153,15 +153,26 @@ module.exports = {
     if(isAuthorized){
       var db = Person.getDatastore().manager;
       var rawCollection = db.collection(Person.tableName);
-      var result=rawCollection.find({
-        $or: [
-          {name: {'$regex': req.query.strQuery, '$options':'i'}},
-          {email: {'$regex': req.query.strQuery, '$options':'i'}},
-          {mobile: {'$regex': req.query.strQuery, '$options':'i'}}
-        ]}).toArray(async function (err, results) {
-        
+      var result=rawCollection.aggregate(
+      {
+        $match: {
+          $or: [
+            {name: {'$regex': req.query.strQuery, '$options':'i'}},
+            {email: {'$regex': req.query.strQuery, '$options':'i'}},
+            {mobile: {'$regex': req.query.strQuery, '$options':'i'}}
+          ]
+        }
+      }, 
+      {
+        $lookup: {
+          from : "role",
+          localField: "role",
+          foreignField: "_id",
+          as: "roleObj"
+        }
+      }).toArray(async function (err, results) {
+      console.log(results);        
         if (err) {
-          console.log("hello");
           return res.serverError(err);
         }
         var mResults = await sails.helpers.renameIdField.with({inputArr: results})
