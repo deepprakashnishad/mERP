@@ -108,8 +108,8 @@ module.exports = {
     });
     if(isAuthorized){
       try{
-        let partner = await Partner.find(req.query);
-        return res.successResponse(partner, 200, null, true, "Partner retrieved successfully");
+        let partners = await Partner.find(req.query);
+        return res.successResponse(partners, 200, null, true, "Partner retrieved successfully");
       }catch(err){
         switch(err){
           case 'UsageError': return res.badRequest(err);
