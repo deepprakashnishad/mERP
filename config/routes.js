@@ -53,6 +53,11 @@ module.exports.routes = {
   'PUT /Partner': {controller: "Partner", action:"update"},
   'GET /Partner': {controller: "Partner", action:"get"},
 
+  'POST /Milkman': {controller: "Milkman", action:"create"},
+  'DELETE /Milkman/:id': {controller: "Milkman", action:"delete"},
+  'PUT /Milkman': {controller: "Milkman", action:"update"},
+  'GET /Milkman': {controller: "Milkman", action:"get"},
+
   'POST /Bank': {controller: "Bank", action:"create"},
   'DELETE /Bank/:ifsc': {controller: "Bank", action:"delete"},
   'PUT /Bank': {controller: "Bank", action:"update"},
