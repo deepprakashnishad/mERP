@@ -202,4 +202,5 @@ module.exports.routes = {
   // 'DELETE /Invoice/:storeid/:invoiceId': {controller: "Invoice", action:"delete"},
   'PUT /Invoice': {controller: "Invoice", action:"update"},
   'GET /Invoice': {controller: "Invoice", action:"get"},
+  'GET /Invoice/getMonthlySale': {controller: "Invoice", action:"getMonthlySale"},
 };
